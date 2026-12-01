@@ -20,23 +20,36 @@ def validate_bio(text: str) -> str:
     return line
 
 
+def resolve_sandbox_output() -> Path:
+    """Resolve the required sandbox output file path from ENTRY_OUTPUT."""
+    raw = os.environ.get("ENTRY_OUTPUT") or "/output/entry.txt"
+    target = Path(raw)
+    if target.is_dir() or raw.endswith(("/", os.sep)):
+        return target / "entry.txt"
+    return target
+
+
 def write_entry(path: Path, text: str) -> None:
-    """Write the bio line with a trailing newline to path, creating parents."""
+    """Write the bio line with a trailing newline to path and set 0o644."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"{text}\n", encoding="utf-8")
+    try:
+        path.chmod(0o644)
+    except OSError:
+        pass
 
 
 def main() -> None:
     bio = validate_bio(BIO)
-    local_output = Path(__file__).resolve().parent / "output" / "entry.txt"
-    write_entry(local_output, bio)
 
-    sandbox_env = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
-    if sandbox_env:
-        try:
-            write_entry(Path(sandbox_env), bio)
-        except OSError:
-            pass
+    sandbox_output = resolve_sandbox_output()
+    write_entry(sandbox_output, bio)
+
+    local_output = Path(__file__).resolve().parent / "output" / "entry.txt"
+    try:
+        write_entry(local_output, bio)
+    except OSError:
+        pass
 
     print(bio)
 
