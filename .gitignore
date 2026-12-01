@@ -8,3 +8,6 @@ output/
 agy-stream-round2.jsonl
 agy-stderr-round2.log
 agy-prompt-round2.txt
+agy-stream-round3.jsonl
+agy-stderr-round3.log
+agy-prompt-round3.txt
